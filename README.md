@@ -11,7 +11,7 @@ what a user runs and reads.
 | `index.md`, `doc/` | Sphinx (MyST) manual: getting started, tutorials, how-to guides, concepts |
 | `examples/python/` | Standalone Python scripts the tutorials include |
 | `examples/arche_examples/` | ROS 2 demo clients (`arm_only_demo`, `mobile_manipulator_demo`) |
-| `examples/arche_simulation/` | FR3 mock and MuJoCo simulation launch files |
+| `examples/arche_controller_sim/` | FR3 mock and MuJoCo simulation launch files |
 | `arche_tutorials.repos` | vcstool file: Arche and the arche-planning description, scene and simulation repositories |
 
 ## Workspace
