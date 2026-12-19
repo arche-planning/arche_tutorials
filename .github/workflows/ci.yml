@@ -1,0 +1,54 @@
+name: CI
+
+# Builds and tests the example packages against Arche (ROS 2 Lyrical).
+# ipa-vsp/arche is private: add a read token as the repository secret ARCHE_REPO_TOKEN.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    container: ros:lyrical-ros-base
+    defaults:
+      run:
+        shell: bash
+    env:
+      HAS_TOKEN: ${{ secrets.ARCHE_REPO_TOKEN != '' }}
+    steps:
+      - name: Secret check
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::ARCHE_REPO_TOKEN is not set, skipping the colcon build of the examples"
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          path: src/arche_tutorials
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          repository: ipa-vsp/arche
+          token: ${{ secrets.ARCHE_REPO_TOKEN }}
+          path: src/arche
+      - name: Install dependencies
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-rosdep python3-colcon-common-extensions git ca-certificates
+          source /opt/ros/lyrical/setup.bash
+          rosdep update --rosdistro lyrical
+          dirs=$(colcon list --base-paths src --packages-up-to arche_examples --paths-only)
+          rosdep install -y -i --rosdistro lyrical --from-paths $dirs -t build -t buildtool -t build_export -t buildtool_export -t exec -t test
+      - name: colcon build and test
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          source /opt/ros/lyrical/setup.bash
+          colcon build --base-paths src --packages-up-to arche_examples
+          source install/setup.bash
+          colcon test --base-paths src --packages-select arche_examples --event-handlers console_direct+
+          colcon test-result --verbose

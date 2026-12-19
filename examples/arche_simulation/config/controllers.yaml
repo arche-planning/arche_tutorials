@@ -1,0 +1,22 @@
+/**/controller_manager:
+  ros__parameters:
+    update_rate: 200
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arche_controller:
+      type: arche_ros2/ArcheController
+
+/**/arche_controller:
+  ros__parameters:
+    joints:
+      - fr3v2_joint1
+      - fr3v2_joint2
+      - fr3v2_joint3
+      - fr3v2_joint4
+      - fr3v2_joint5
+      - fr3v2_joint6
+      - fr3v2_joint7
+    command_interface: "position"
+    base_type: "fixed"
+    tip_frame: "fr3v2_link8"
+    max_dt: 0.05

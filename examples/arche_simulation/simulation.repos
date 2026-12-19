@@ -1,0 +1,5 @@
+repositories:
+  mujoco_ros2_control:
+    type: git
+    url: https://github.com/ros-controls/mujoco_ros2_control.git
+    version: 8d3d06008863a2888e8d12d4d9af8d80616828a6

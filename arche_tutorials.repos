@@ -1,0 +1,25 @@
+repositories:
+  arche:
+    type: git
+    url: https://github.com/ipa-vsp/arche.git
+    version: main
+  arche_cells:
+    type: git
+    url: https://github.com/arche-planning/arche_cells.git
+    version: main
+  arche_robot_descriptions:
+    type: git
+    url: https://github.com/arche-planning/arche_robot_descriptions.git
+    version: main
+  arche_scenes:
+    type: git
+    url: https://github.com/arche-planning/arche_scenes.git
+    version: main
+  arche_bench_scenes:
+    type: git
+    url: https://github.com/arche-planning/arche_bench_scenes.git
+    version: main
+  arche_simulation:
+    type: git
+    url: https://github.com/arche-planning/arche_simulation.git
+    version: main
