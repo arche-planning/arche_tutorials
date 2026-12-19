@@ -4,12 +4,12 @@ Arche follows standard SI units and Pinocchio 4 conventions throughout C++, Pyth
 
 ## Units
 
-- **Length**: meters (m)
-- **Angles**: radians (rad)
-- **Time**: seconds (s)
-- **Linear velocity / acceleration**: m/s, m/s²
-- **Angular velocity / acceleration**: rad/s, rad/s²
-- **Mass / force / torque**: kg, N, N·m
+- Length: meters (m)
+- Angles: radians (rad)
+- Time: seconds (s)
+- Linear velocity / acceleration: m/s, m/s²
+- Angular velocity / acceleration: rad/s, rad/s²
+- Mass / force / torque: kg, N, N·m
 
 ## Configuration and tangent vectors
 

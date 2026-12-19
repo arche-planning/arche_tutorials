@@ -8,9 +8,9 @@ Arche supports three main ways to work: standalone Python scripts and browser ap
 
 | `robot:=` value | Base type | Control scope | Notes |
 |---|---|---|---|
-| `fr3` | `fixed` | 7-DoF arm (`whole_body`); mock launch switches to `position` commands (`fr3.yaml` sets `velocity` for hardware) | Uses sphere barriers from `arche_descriptions/srdf/fr3_spheres.srdf`. Mock hardware by default. |
-| `mobile_manipulator` | `planar_se2` | MPO-700 omnidirectional base + FR3v2 arm | `arche.launch.py` passes `fixed_wheels:=true` to the MPO-700 xacro; there is no built-in wheel simulator, so base motion is plan-only unless an external base/odometry source is running. |
-| `humanoid` | `fixed` (pinned) | Unitree G1, 29 actuated joints, `left_arm` group (`left_rubber_hand`) | Pinned fixed base; no sphere barriers configured in default bringup. |
+| `fr3` | `fixed` | 7-DoF arm (`whole_body`). The mock launch switches to `position` commands (`fr3.yaml` sets `velocity` for hardware) | Uses sphere barriers from `arche_descriptions/srdf/fr3_spheres.srdf`. Mock hardware by default. |
+| `mobile_manipulator` | `planar_se2` | MPO-700 omnidirectional base + FR3v2 arm | `arche.launch.py` passes `fixed_wheels:=true` to the MPO-700 xacro. There is no built-in wheel simulator, so base motion is plan-only unless an external base/odometry source is running. |
+| `humanoid` | `fixed` (pinned) | Unitree G1, 29 actuated joints, `left_arm` group (`left_rubber_hand`) | Pinned fixed base. The default bringup configures no sphere barriers. |
 
 Launch any profile with:
 
@@ -35,7 +35,7 @@ See [Simulation](../how_to_guides/simulation.md) for MuJoCo setup and `simulatio
 
 ## Python and Viser workflows
 
-- **Offline planning and analysis**: Use `import arche` with NumPy arrays for kinematics, IK, collision checking, OMPL, TrajOpt, TOPP-RA, and reactive control.
-- **Interactive viewer**: Run `arche-viser` to inspect URDF models and live ROS joint states in a browser (and launch `setup`, `studio`, or `benchmark` subcommands).
-- **TCP Studio**: Run `arche-studio` to author and validate waypoints and scenes.
-- **Benchmarks**: Run `arche-benchmark` to compare planners across YAML benchmark suites in `examples/benchmark/` of the arche repository.
+- Offline planning and analysis: Use `import arche` with NumPy arrays for kinematics, IK, collision checking, OMPL, TrajOpt, TOPP-RA, and reactive control.
+- Interactive viewer: Run `arche-viser` to inspect URDF models and live ROS joint states in a browser (and launch `setup`, `studio`, or `benchmark` subcommands).
+- TCP Studio: Run `arche-studio` to author and validate waypoints and scenes.
+- Benchmarks: Run `arche-benchmark` to compare planners across YAML benchmark suites in `examples/benchmark/` of the arche repository.

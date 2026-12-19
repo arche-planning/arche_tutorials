@@ -21,9 +21,9 @@ Every launch file and executable used in these guides, with its arguments. Run `
 | -------- | ------- | ------ |
 | `robot` | `fr3` | `fr3`, `mobile_manipulator`, `humanoid` |
 | `use_mock_hardware` | `true` | `true`, `false` |
-| `robot_ip` | empty | FR3 controller address; required for `fr3` and `mobile_manipulator` when `use_mock_hardware:=false` |
+| `robot_ip` | empty | FR3 controller address, required for `fr3` and `mobile_manipulator` when `use_mock_hardware:=false` |
 | `rviz` | `false` | `true` starts RViz |
-| `params_file` | empty | Override YAML; defaults to `config/<robot>.yaml` |
+| `params_file` | empty | Override YAML, defaults to `config/<robot>.yaml` |
 
 ```bash
 ros2 launch arche_bringup arche.launch.py robot:=fr3 use_mock_hardware:=true rviz:=true
@@ -101,7 +101,7 @@ Guide: [Robot catalogue and multi-simulator demos](../tutorials/multi_simulator_
 
 Checked with ROS 2 Lyrical on 2026-12-19.
 
-- `arche_simulation fr3.launch.py backend:=mujoco`: while the arm is idle, `fr3v2_joint2` drifts to its upper limit and the controller manager logs `Command of at least one joint is out of limits`. Planning still works; the mock backend is not affected.
+- `arche_simulation fr3.launch.py backend:=mujoco`: while the arm is idle, `fr3v2_joint2` drifts to its upper limit and the controller manager logs `Command of at least one joint is out of limits`. Planning still works, and the mock backend is not affected.
 - `arche_bringup arche.launch.py robot:=mobile_manipulator` needs the `neo_mpo_700-2` and `franka_description` packages from the arche repository (`src/arche/assets`). If a workspace sourced after Arche also provides those package names, for example the upstream clones from `arche_robot_descriptions/arche_robots.repos`, the MPO-700 description loses its arm and the controller manager waits for a `ros2_control` tag forever.
 - Stopping `robot:=humanoid` bringup or `tracking.launch.py backend:=mujoco` with Ctrl-C can end `ros2_control_node` with exit code -6. This happens only on shutdown.
 - `gui:=false` still starts RViz in the display launch files, so they need a display.

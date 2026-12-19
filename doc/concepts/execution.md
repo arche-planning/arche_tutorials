@@ -19,9 +19,9 @@ The real-time control tick performs **zero heap allocations** after initializati
 
 ## Tracking, monitoring, and replanning
 
-- **`CartesianTracker`**: Combines `Controller`, `TrackingMonitor`, and `DeviationLog` to track per-tick target `SE(3)` poses (pair with `ReferenceSampler` to sample a `CartesianReference`).
-- **`TrackingMonitor`**: Watches position error, orientation error, breach duration, and QP failure duration against `TrackingLimits`.
-- **`ReplanningSupervisor`**: Decides when to `ContinueAction`, `StopAction`, `PlanAction`, or `ResumeAction` based on obstacle hysteresis and tracking telemetry.
-- **`MeasuredStopDetector`**: Confirms that measured joint velocities have settled below stop thresholds before resuming or handing over.
+- `CartesianTracker`: Combines `Controller`, `TrackingMonitor`, and `DeviationLog` to track per-tick target `SE(3)` poses (pair with `ReferenceSampler` to sample a `CartesianReference`).
+- `TrackingMonitor`: Watches position error, orientation error, breach duration, and QP failure duration against `TrackingLimits`.
+- `ReplanningSupervisor`: Decides when to `ContinueAction`, `StopAction`, `PlanAction`, or `ResumeAction` based on obstacle hysteresis and tracking telemetry.
+- `MeasuredStopDetector`: Confirms that measured joint velocities have settled below stop thresholds before resuming or handing over.
 
 In ROS 2, `arche_controller` runs this real-time loop inside `ros2_control` (typically at 200 Hz) while `arche_node` handles planning, scene updates, and action servers.

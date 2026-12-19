@@ -15,11 +15,11 @@ Arche has three parts: the C++20 core library (`arche_core`), the Python package
 
 Optional dependencies, enabled at configure time:
 
-- **Ruckig** (`-DARCHE_WITH_RUCKIG=ON`): jerk-limited online trajectory generation.
-- **OSQP 1.x** (`-DARCHE_WITH_OSQP=ON`): OSQP backend for TrajOpt.
-- **VAMP** (`-DARCHE_WITH_VAMP=ON`): SIMD sampling planners for the Panda.
-- **GoogleTest** (`-DBUILD_TESTING=ON`, the default): unit and allocation tests.
-- **Google Benchmark**: C++ microbenchmarks, built when `benchmark` is installed.
+- Ruckig (`-DARCHE_WITH_RUCKIG=ON`): jerk-limited online trajectory generation.
+- OSQP 1.x (`-DARCHE_WITH_OSQP=ON`): OSQP backend for TrajOpt.
+- VAMP (`-DARCHE_WITH_VAMP=ON`): SIMD sampling planners for the Panda.
+- GoogleTest (`-DBUILD_TESTING=ON`, the default): unit and allocation tests.
+- Google Benchmark: C++ microbenchmarks, built when `benchmark` is installed.
 
 ## Install ProxSuite from source
 
@@ -73,7 +73,7 @@ colcon test-result --verbose
 
 ## Low-memory build
 
-On machines with many cores and little RAM the build can run out of memory. One `arche_core` compile job needs about 1.2 GB (Pinocchio and Eigen templates), and a plain `colcon build` runs `make -j$(nproc)`: 24 cores × 1.2 GB ≈ 29 GB. On a 16 GB machine the OOM killer stops `cc1plus`; on WSL the whole VM can stop (`Wsl/Service/E_UNEXPECTED`).
+On machines with many cores and little RAM the build can run out of memory. One `arche_core` compile job needs about 1.2 GB (Pinocchio and Eigen templates), and a plain `colcon build` runs `make -j$(nproc)`: 24 cores × 1.2 GB ≈ 29 GB. On a 16 GB machine the OOM killer stops `cc1plus`, and on WSL the whole VM can stop (`Wsl/Service/E_UNEXPECTED`).
 
 Use the wrapper instead. It can be run from any directory and always builds at the workspace root:
 
@@ -84,12 +84,7 @@ src/arche/tools/colcon_build.sh --cmake-args -DCMAKE_BUILD_TYPE=Release
 src/arche/tools/colcon_build.sh --packages-select arche_core   # other colcon build arguments pass through
 ```
 
-The wrapper:
-
-- reads the free RAM (`MemAvailable`) and budgets 1.5 GB per compile job;
-- never uses more jobs than CPU cores, and at least one;
-- builds two packages in parallel only if each gets at least two jobs, otherwise one;
-- sets `MAKEFLAGS`, `CMAKE_BUILD_PARALLEL_LEVEL` and `--parallel-workers`, and adds `--symlink-install`.
+The wrapper reads the free RAM (`MemAvailable`) and budgets 1.5 GB per compile job, never more jobs than CPU cores and at least one. It builds two packages in parallel only if each gets at least two jobs. It sets `MAKEFLAGS`, `CMAKE_BUILD_PARALLEL_LEVEL` and `--parallel-workers`, and adds `--symlink-install`.
 
 Examples:
 
@@ -103,8 +98,8 @@ Overrides:
 
 | Variable | Default | Effect |
 | -------- | ------- | ------ |
-| `CMAKE_BUILD_PARALLEL_LEVEL` | from free RAM | Total compile jobs; skips the estimate. Standard CMake name. |
-| `ARCHE_BUILD_JOBS` | unset | Same as above; wins if both are set. |
+| `CMAKE_BUILD_PARALLEL_LEVEL` | from free RAM | Total compile jobs, skips the estimate. Standard CMake name. |
+| `ARCHE_BUILD_JOBS` | unset | Same as above. Wins if both are set. |
 | `ARCHE_GB_PER_JOB` | `1.5` | RAM budget per job. Raise to `2.0` if jobs are still killed. |
 
 A manual job count is still capped at the core count but is not checked against RAM, so a value that is too high can run out of memory again.
