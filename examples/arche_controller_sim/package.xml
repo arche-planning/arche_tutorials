@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>arche_simulation</name><version>2.0.0</version>
+  <name>arche_controller_sim</name><version>2.0.0</version>
   <description>Source-only execution and tracking examples on mock ros2_control and MuJoCo</description>
   <maintainer email="vishnu.pbhat93@gmail.com">Vishnuprasad Prachandabhanu</maintainer>
   <license>Apache-2.0</license>

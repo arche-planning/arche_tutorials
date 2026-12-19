@@ -24,11 +24,11 @@ Pass `rviz:=true` to open RViz with the robot's view configuration.
 
 ## Simulation workflows
 
-`examples/arche_simulation` provides isolated simulation launches in a namespace (default `/arche_sim`) supporting `backend:=mock` and `backend:=mujoco`:
+`examples/arche_controller_sim` provides isolated simulation launches in a namespace (default `/arche_sim`) supporting `backend:=mock` and `backend:=mujoco`:
 
 ```bash
-ros2 launch arche_simulation fr3.launch.py backend:=mock
-ros2 launch arche_simulation tracking.launch.py robot:=fr3 backend:=mujoco headless:=true
+ros2 launch arche_controller_sim fr3.launch.py backend:=mock
+ros2 launch arche_controller_sim tracking.launch.py robot:=fr3 backend:=mujoco headless:=true
 ```
 
 See [Simulation](../how_to_guides/simulation.md) for MuJoCo setup and `simulation.repos`.
