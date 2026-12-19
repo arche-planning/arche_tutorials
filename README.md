@@ -1,5 +1,7 @@
 # arche_tutorials
 
+Read the manual online: https://arche-planning.github.io/arche_tutorials/
+
 Examples and user guides for [Arche](https://github.com/ipa-vsp/arche), in the spirit of `moveit2_tutorials`:
 the arche repository keeps the library, its API reference, architecture and research reports; this repository holds
 what a user runs and reads.
