@@ -5,6 +5,7 @@ Task-focused guides for building, simulating, tuning, visualizing, and extending
 ```{toctree}
 :maxdepth: 1
 
+launch_files
 build_options
 simulation
 ros2_integration

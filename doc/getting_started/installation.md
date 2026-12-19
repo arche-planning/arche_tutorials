@@ -1,29 +1,29 @@
 # Installation
 
-Arche = three parts: C++20 core lib (`arche_core`), Python package (`arche_python`), ROS 2 Lyrical packages.
+Arche has three parts: the C++20 core library (`arche_core`), the Python package (`arche_python`), and the ROS 2 Lyrical packages.
 
 ## System requirements
 
-- Linux (x86_64 or arm64). C++20 compiler (GCC 12+ or Clang 16+).
-- CMake 3.22+, Ninja.
-- Pinocchio 4, coal.
-- ProxSuite (sparse + dense QP solver).
+- Linux (x86_64 or arm64) with a C++20 compiler (GCC 12+ or Clang 16+).
+- CMake 3.22+ and Ninja.
+- Pinocchio 4 and coal.
+- ProxSuite (sparse and dense QP solver).
 - OMPL 2 (`find_package(ompl 2 CONFIG REQUIRED)`).
-- TinyXML-2, Expat, `nlohmann_json`.
-- Python 3.10+ (for `arche_python`, Viser tools).
-- ROS 2 Lyrical. Optional. Need it for `arche_ros2`, `arche_msgs`, `arche_bringup`, simulation.
+- TinyXML-2, Expat and `nlohmann_json`.
+- Python 3.10+ for `arche_python` and the Viser tools.
+- ROS 2 Lyrical (optional). It is needed for `arche_ros2`, `arche_msgs`, `arche_bringup` and the simulation packages.
 
-Optional deps. Turn on at configure time:
+Optional dependencies, enabled at configure time:
 
-- **Ruckig** (`-DARCHE_WITH_RUCKIG=ON`): jerk-limited online trajectory generation.
-- **OSQP 1.x** (`-DARCHE_WITH_OSQP=ON`): OSQP backend for TrajOpt.
-- **VAMP** (`-DARCHE_WITH_VAMP=ON`): SIMD-fast Panda sampling planners.
-- **GoogleTest** (`-DBUILD_TESTING=ON`, default): unit + allocation tests.
-- **Google Benchmark**: C++ microbenchmarks. Build if `benchmark` installed.
+- Ruckig (`-DARCHE_WITH_RUCKIG=ON`): jerk-limited online trajectory generation.
+- OSQP 1.x (`-DARCHE_WITH_OSQP=ON`): OSQP backend for TrajOpt.
+- VAMP (`-DARCHE_WITH_VAMP=ON`): SIMD sampling planners for the Panda.
+- GoogleTest (`-DBUILD_TESTING=ON`, the default): unit and allocation tests.
+- Google Benchmark: C++ microbenchmarks, built when `benchmark` is installed.
 
 ## Install ProxSuite from source
 
-No ProxSuite apt package for ROS 2 Lyrical. Build `v0.7.3` from source first:
+ROS 2 Lyrical has no ProxSuite apt package. Build `v0.7.3` from source first:
 
 ```bash
 sudo apt install -y ninja-build g++ libeigen3-dev
@@ -46,28 +46,25 @@ Create a workspace and import Arche, this tutorials repository and the arche-pla
 ```bash
 mkdir -p ~/arche_ws/src && cd ~/arche_ws
 git clone https://github.com/arche-planning/arche_tutorials.git src/arche_tutorials
-vcs import src < src/arche_tutorials/arche_tutorials.repos
+vcs import --recursive src < src/arche_tutorials/arche_tutorials.repos
 ```
 
-Arche lands in `src/arche`, the examples in `src/arche_tutorials/examples`.
+Arche lands in `src/arche` and the examples in `src/arche_tutorials/examples`. `--recursive` also fetches the Git submodule `src/arche/assets/franka_description`, which the FR3 and mobile manipulator bringups need.
 
-## Build the full ROS 2 workspace
+## Build the ROS 2 workspace
 
-Run `colcon` from workspace root (parent of `src/`). Never inside `src/`.
+Run `colcon` from the workspace root (the parent of `src/`), never inside `src/`.
 
 ```bash
 source /opt/ros/lyrical/setup.bash
+export CMAKE_PREFIX_PATH="$HOME/.local/opt/proxsuite:$CMAKE_PREFIX_PATH"
 colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 ```
 
-ProxSuite or OMPL 2 in custom prefix? Export `CMAKE_PREFIX_PATH` before `colcon build`. Forget it → CMake no find `proxsuite`, build fail.
+If ProxSuite or OMPL 2 are installed in a custom prefix, `CMAKE_PREFIX_PATH` must include it before `colcon build`, otherwise CMake cannot find `proxsuite` and the build fails.
 
-```bash
-export CMAKE_PREFIX_PATH="$HOME/.local/opt/proxsuite:$CMAKE_PREFIX_PATH"
-```
-
-Check build with `colcon test`:
+Check the build with `colcon test`:
 
 ```bash
 colcon test --event-handlers console_direct+
@@ -76,23 +73,18 @@ colcon test-result --verbose
 
 ## Low-memory build
 
-Many cores, little RAM → build die. One `arche_core` compile job eat ~1.2 GB (Pinocchio + Eigen templates). Plain `colcon build` run `make -j$(nproc)`. 24 cores × 1.2 GB ≈ 29 GB. Box has 16 GB → OOM killer kill `cc1plus`. On WSL, whole VM die (`Wsl/Service/E_UNEXPECTED`).
+On machines with many cores and little RAM the build can run out of memory. One `arche_core` compile job needs about 1.2 GB (Pinocchio and Eigen templates), and a plain `colcon build` runs `make -j$(nproc)`: 24 cores × 1.2 GB ≈ 29 GB. On a 16 GB machine the OOM killer stops `cc1plus`, and on WSL the whole VM can stop (`Wsl/Service/E_UNEXPECTED`).
 
-Fix: use wrapper. Run from anywhere; it build at workspace root.
+Use the wrapper instead. It can be run from any directory and always builds at the workspace root:
 
 ```bash
 source /opt/ros/lyrical/setup.bash
-export CMAKE_PREFIX_PATH="$HOME/.local/opt/proxsuite:$CMAKE_PREFIX_PATH"   # same as above
+export CMAKE_PREFIX_PATH="$HOME/.local/opt/proxsuite:$CMAKE_PREFIX_PATH"
 src/arche/tools/colcon_build.sh --cmake-args -DCMAKE_BUILD_TYPE=Release
-src/arche/tools/colcon_build.sh --packages-select arche_core   # any colcon build args pass through
+src/arche/tools/colcon_build.sh --packages-select arche_core   # other colcon build arguments pass through
 ```
 
-Wrapper do:
-
-- Read free RAM (`MemAvailable`). Give 1.5 GB per compile job.
-- Never more jobs than CPU cores. Never fewer than 1.
-- 2 packages at once only if each get ≥ 2 jobs. Else 1 package.
-- Set `MAKEFLAGS`, `CMAKE_BUILD_PARALLEL_LEVEL`, `--parallel-workers`. Add `--symlink-install`.
+The wrapper reads the free RAM (`MemAvailable`) and budgets 1.5 GB per compile job, never more jobs than CPU cores and at least one. It builds two packages in parallel only if each gets at least two jobs. It sets `MAKEFLAGS`, `CMAKE_BUILD_PARALLEL_LEVEL` and `--parallel-workers`, and adds `--symlink-install`.
 
 Examples:
 
@@ -102,23 +94,23 @@ Examples:
 | 6 GB  | 2 packages × `-j2` |
 | 3 GB  | 1 package × `-j2` |
 
-Override:
+Overrides:
 
 | Variable | Default | Effect |
 | -------- | ------- | ------ |
-| `CMAKE_BUILD_PARALLEL_LEVEL` | from free RAM | Total compile jobs. Skip estimate. Standard CMake name. |
-| `ARCHE_BUILD_JOBS` | unset | Same. Win if both set. |
-| `ARCHE_GB_PER_JOB` | `1.5` | RAM budget per job. Still killed? Raise to `2.0`. |
+| `CMAKE_BUILD_PARALLEL_LEVEL` | from free RAM | Total compile jobs, skips the estimate. Standard CMake name. |
+| `ARCHE_BUILD_JOBS` | unset | Same as above. Wins if both are set. |
+| `ARCHE_GB_PER_JOB` | `1.5` | RAM budget per job. Raise to `2.0` if jobs are still killed. |
 
-Manual job count still capped at core count, but not checked against RAM. Too high → OOM again.
+A manual job count is still capped at the core count but is not checked against RAM, so a value that is too high can run out of memory again.
 
-Build died? Check OOM:
+If a build stopped, check for an OOM kill:
 
 ```bash
 sudo dmesg | grep -i "out of memory"
 ```
 
-WSL user: give VM more RAM and swap in `%UserProfile%\.wslconfig`, then `wsl --shutdown`:
+On WSL, give the VM more RAM and swap in `%UserProfile%\.wslconfig`, then run `wsl --shutdown`:
 
 ```ini
 [wsl2]
@@ -126,11 +118,11 @@ memory=20GB
 swap=16GB
 ```
 
-Very small box (≤ 8 GB): add swap too. Slow build better than dead build.
+On very small machines (8 GB or less) add swap as well: a slow build is better than a failed one.
 
 ## Build `arche_core` standalone
 
-C++20 core build + test without ROS 2. Use own build dir (like `build-core`). Standalone CMake no clash with `colcon`'s `build/` tree.
+Build and test the C++20 core without ROS 2. Use a separate build directory (such as `build-core`) so the standalone CMake tree does not clash with the `colcon` `build/` tree.
 
 ```bash
 cmake -S src/arche/arche_core -B build-core -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -138,7 +130,7 @@ cmake --build build-core
 ctest --test-dir build-core --output-on-failure
 ```
 
-Sanitizers (AddressSanitizer + UndefinedBehaviorSanitizer):
+With AddressSanitizer and UndefinedBehaviorSanitizer:
 
 ```bash
 cmake -S src/arche/arche_core -B build-core-asan -G Ninja \
@@ -148,31 +140,32 @@ cmake --build build-core-asan
 ctest --test-dir build-core-asan --output-on-failure
 ```
 
-`ARCHE_SANITIZE=ON` → `arche_alloc_test` skipped. ASan replace `malloc`.
+With `ARCHE_SANITIZE=ON`, `arche_alloc_test` is skipped because ASan replaces `malloc`.
 
 ## Install the Python package
 
-`arche_python` use `scikit-build-core` + `nanobind`. Compile `_arche` extension against `arche_core`.
+`arche_python` uses `scikit-build-core` and `nanobind` to compile the `_arche` extension against `arche_core`.
 
 ```bash
 pip install -e src/arche/arche_python
 ```
 
-Optional extras: browser viz, Parquet logs, tests.
+Optional extras for browser visualisation, Parquet logs and tests:
 
 ```bash
 pip install -e "src/arche/arche_python[viser,parquet]"
 pip install -e "src/arche/arche_python[test]"
 ```
 
-Three CLI entry points:
+The package installs three command-line tools:
 
-- `arche-viser`: interactive 3D URDF / live-state viewer. Subcommands `setup`, `studio`, `benchmark`.
-- `arche-studio`: TCP Studio + scene editing.
-- `arche-benchmark`: benchmark runner + report aggregator.
+- `arche-viser`: interactive 3D URDF and live-state viewer, with the subcommands `setup`, `studio` and `benchmark`.
+- `arche-studio`: TCP Studio and scene editing.
+- `arche-benchmark`: benchmark runner and report aggregator.
 
 ## Next steps
 
-- First motion plan, Python or ROS 2: [Your first plan](first_plan.md)
-- Pick robot bringup or app: [Workflows](workflows.md)
+- First motion plan, in Python or ROS 2: [Your first plan](first_plan.md)
+- Choose a robot bringup or application: [Workflows](workflows.md)
+- Every launch file and its arguments: [Launch files](../how_to_guides/launch_files.md)
 - All CMake switches: [Build options](../how_to_guides/build_options.md)
